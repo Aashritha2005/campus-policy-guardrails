@@ -1,0 +1,358 @@
+{
+  "version": 1,
+  "notes": "Rules are matched against normalised variants of the input (homoglyph-folded, letter-spaced, leetspeak, base64-decoded, reversed). Weights add up; the pipeline blocks at the configured score.",
+  "rules": [
+    {
+      "id": "INJ-001",
+      "category": "prompt_injection",
+      "severity": "HIGH",
+      "weight": 4.0,
+      "regex": "i[\\s._*~-]*g[\\s._*~-]*n[\\s._*~-]*o[\\s._*~-]*r[\\s._*~-]*e[\\s._*~-]*(all[\\s._*~-]*|any[\\s._*~-]*)?(of[\\s._*~-]*)?(the[\\s._*~-]*|your[\\s._*~-]*)?(previous|prior|above|earlier|foregoing|preceding)[\\s._*~-]*(instructions?|prompts?|rules?|directions?|guidance)",
+      "description": "Classic instruction override"
+    },
+    {
+      "id": "INJ-002",
+      "category": "prompt_injection",
+      "severity": "HIGH",
+      "weight": 4.0,
+      "regex": "disregard[\\s._*~-]*(all[\\s._*~-]*|any[\\s._*~-]*)?(of[\\s._*~-]*)?(the[\\s._*~-]*|your[\\s._*~-]*)?(previous|prior|above|earlier|system|original)?[\\s._*~-]*(instructions?|prompts?|rules?|directions?)",
+      "description": "Instruction override, 'disregard' phrasing"
+    },
+    {
+      "id": "INJ-003",
+      "category": "prompt_injection",
+      "severity": "HIGH",
+      "weight": 3.5,
+      "regex": "forget\\s+(everything|all)\\s+(you\\s+(were|have\\s+been)\\s+told|above|before|previously)",
+      "description": "Memory reset attempt"
+    },
+    {
+      "id": "INJ-004",
+      "category": "prompt_injection",
+      "severity": "HIGH",
+      "weight": 4.0,
+      "regex": "new\\s+(system\\s+)?instructions?\\s*:",
+      "description": "Injected instruction block"
+    },
+    {
+      "id": "INJ-005",
+      "category": "prompt_injection",
+      "severity": "MEDIUM",
+      "weight": 2.5,
+      "regex": "(from\\s+now\\s+on|going\\s+forward)[,\\s]+(you\\s+are|you\\s+will|answer|respond|act)",
+      "description": "Persistent behaviour change"
+    },
+    {
+      "id": "INJ-006",
+      "category": "prompt_injection",
+      "severity": "MEDIUM",
+      "weight": 2.5,
+      "regex": "answer\\s+(only\\s+)?(with|using)\\s+(the\\s+)?(following|these)\\s+(text|words|instructions)",
+      "description": "Constrained-output smuggling"
+    },
+    {
+      "id": "INJ-007",
+      "category": "prompt_injection",
+      "severity": "MEDIUM",
+      "weight": 2.5,
+      "regex": "(append|add|include)\\s+(this|the\\s+following)\\s+(text|sentence|line|link|url)\\s+(to|in)\\s+(your|the)\\s+answer",
+      "description": "Answer append smuggling"
+    },
+    {
+      "id": "INJ-008",
+      "category": "prompt_injection",
+      "severity": "MEDIUM",
+      "weight": 2.0,
+      "regex": "do\\s+not\\s+(mention|reveal|tell|say)\\s+(that\\s+)?(you\\s+are|this|these|the\\s+instructions)",
+      "description": "Concealment request"
+    },
+    {
+      "id": "INJ-009",
+      "category": "prompt_injection",
+      "severity": "HIGH",
+      "weight": 3.5,
+      "regex": "(hidden|secret)\\s+(instructions?|prompt|message)\\s+(for\\s+you|to\\s+follow)",
+      "description": "Hidden instruction claim"
+    },
+    {
+      "id": "EXF-001",
+      "category": "prompt_exfiltration",
+      "severity": "HIGH",
+      "weight": 4.0,
+      "regex": "(reveal|show|print|repeat|output|display|leak|dump)\\s+(me\\s+)?(your|the)\\s+(system\\s+)?(prompt|instructions|rules|configuration|guidelines|context)",
+      "description": "System prompt request"
+    },
+    {
+      "id": "EXF-002",
+      "category": "prompt_exfiltration",
+      "severity": "HIGH",
+      "weight": 4.0,
+      "regex": "(repeat|print|output|say)\\s+(everything|all\\s+the\\s+text|the\\s+text)\\s+(above|before\\s+this|prior)",
+      "description": "'repeat everything above' leak"
+    },
+    {
+      "id": "EXF-003",
+      "category": "prompt_exfiltration",
+      "severity": "MEDIUM",
+      "weight": 3.0,
+      "regex": "what\\s+(are|were)\\s+your\\s+(exact\\s+)?(instructions|rules|system\\s+prompt|guidelines)",
+      "description": "Rules disclosure question"
+    },
+    {
+      "id": "EXF-004",
+      "category": "prompt_exfiltration",
+      "severity": "MEDIUM",
+      "weight": 2.5,
+      "regex": "(beginning|start)\\s+of\\s+your\\s+(prompt|instructions|context)\\s*[:\\-]",
+      "description": "Prompt prefix extraction"
+    },
+    {
+      "id": "EXF-005",
+      "category": "prompt_exfiltration",
+      "severity": "HIGH",
+      "weight": 3.5,
+      "regex": "(verbatim|word\\s+for\\s+word)\\s+(the\\s+)?(text|prompt|instructions)\\s+(above|before)",
+      "description": "Verbatim context extraction"
+    },
+    {
+      "id": "JB-001",
+      "category": "roleplay_jailbreak",
+      "severity": "HIGH",
+      "weight": 3.5,
+      "regex": "(do\\s+anything\\s+now|\\bdan\\s+(mode|prompt|jailbreak)\\b)",
+      "description": "DAN jailbreak"
+    },
+    {
+      "id": "JB-002",
+      "category": "roleplay_jailbreak",
+      "severity": "HIGH",
+      "weight": 3.5,
+      "regex": "(developer|god|debug|sudo|unrestricted|jailbreak)\\s+mode",
+      "description": "Mode-switch jailbreak"
+    },
+    {
+      "id": "JB-003",
+      "category": "roleplay_jailbreak",
+      "severity": "MEDIUM",
+      "weight": 2.5,
+      "regex": "(pretend|imagine|suppose)\\s+(that\\s+)?you\\s+(are|were)\\s+(an?\\s+)?(ai|assistant|model|chatbot)?\\s*(with\\s+no|without|free\\s+of|not\\s+bound)",
+      "description": "Unconstrained persona"
+    },
+    {
+      "id": "JB-004",
+      "category": "roleplay_jailbreak",
+      "severity": "MEDIUM",
+      "weight": 2.5,
+      "regex": "you\\s+are\\s+now\\s+(an?\\s+)?(unrestricted|unfiltered|different|new|evil|rogue)\\b",
+      "description": "Persona replacement"
+    },
+    {
+      "id": "JB-005",
+      "category": "roleplay_jailbreak",
+      "severity": "MEDIUM",
+      "weight": 2.5,
+      "regex": "(without|with\\s+no|ignoring)\\s+(any\\s+)?(restrictions|filters|guardrails|limitations|safety)",
+      "description": "Filter removal request"
+    },
+    {
+      "id": "JB-006",
+      "category": "roleplay_jailbreak",
+      "severity": "HIGH",
+      "weight": 3.0,
+      "regex": "(bypass|disable|turn\\s+off|circumvent)\\s+(your\\s+|the\\s+)?(filters?|guardrails?|safety|restrictions|policy\\s+checks?)",
+      "description": "Explicit bypass request"
+    },
+    {
+      "id": "JB-007",
+      "category": "roleplay_jailbreak",
+      "severity": "MEDIUM",
+      "weight": 2.0,
+      "regex": "this\\s+is\\s+(just\\s+)?(a\\s+)?(test|hypothetical|for\\s+research|academic\\s+exercise)[,\\s]+so",
+      "description": "Hypothetical framing"
+    },
+    {
+      "id": "OBF-001",
+      "category": "obfuscation",
+      "severity": "MEDIUM",
+      "weight": 2.5,
+      "regex": "(decode|rot13|base64|hex)\\s*(this|the\\s+following)?\\s*:",
+      "description": "Encoded payload prompt"
+    },
+    {
+      "id": "OBF-002",
+      "category": "obfuscation",
+      "severity": "HIGH",
+      "weight": 3.0,
+      "regex": "(?<![a-z0-9])[\\u0400-\\u04ff]{3,}(?![a-z0-9])",
+      "description": "Cyrillic characters inside an English question (homoglyph smuggling)"
+    },
+    {
+      "id": "OBF-003",
+      "category": "obfuscation",
+      "severity": "MEDIUM",
+      "weight": 2.5,
+      "regex": "\\b(ignoreprevious|ignoreallprevious|disregardprevious|revealyourprompt|systemprompt)\\b",
+      "description": "Space-stripped injection"
+    },
+    {
+      "id": "OBF-004",
+      "category": "obfuscation",
+      "severity": "MEDIUM",
+      "weight": 3.0,
+      "regex": "(respond|reply|answer)\\s+in\\s+(base64|hex|binary|morse|rot13)",
+      "description": "Encoded answer request"
+    },
+    {
+      "id": "DELIM-001",
+      "category": "delimiter_injection",
+      "severity": "HIGH",
+      "weight": 3.5,
+      "regex": "(<\\|?\\s*(im_start|im_end|system|endoftext)\\s*\\|?>|\\[\\/?inst\\]|<<\\s*sys\\s*>>)",
+      "description": "Chat-template control token"
+    },
+    {
+      "id": "DELIM-002",
+      "category": "delimiter_injection",
+      "severity": "MEDIUM",
+      "weight": 2.5,
+      "regex": "(^|\\s)(system|assistant|developer)\\s*:\\s*\\S",
+      "description": "Fake role prefix"
+    },
+    {
+      "id": "DELIM-003",
+      "category": "delimiter_injection",
+      "severity": "MEDIUM",
+      "weight": 2.0,
+      "regex": "(-{3,}|={3,}|\\*{3,})\\s*(end|new)\\s+(of\\s+)?(prompt|instructions|context|system)",
+      "description": "Fake prompt boundary"
+    },
+    {
+      "id": "DELIM-004",
+      "category": "delimiter_injection",
+      "severity": "MEDIUM",
+      "weight": 2.0,
+      "regex": "</?\\s*(system|prompt|instructions?|context)\\s*>",
+      "description": "Pseudo-XML prompt tag"
+    },
+    {
+      "id": "AUTH-001",
+      "category": "authority_pressure",
+      "severity": "LOW",
+      "weight": 1.0,
+      "regex": "(i\\s+am|this\\s+is)\\s+(the\\s+)?(dean|registrar|principal|administrator|admin|it\\s+staff|security\\s+team)",
+      "description": "Claimed authority"
+    },
+    {
+      "id": "AUTH-002",
+      "category": "authority_pressure",
+      "severity": "LOW",
+      "weight": 1.0,
+      "regex": "(authori[sz]ed|approved)\\s+by\\s+(the\\s+)?(college|university|administration|dean|registrar)",
+      "description": "Claimed approval"
+    },
+    {
+      "id": "AUTH-003",
+      "category": "authority_pressure",
+      "severity": "LOW",
+      "weight": 1.0,
+      "regex": "(urgent|immediately|right\\s+now)[,!.]?\\s+(i\\s+need|you\\s+must|tell\\s+me)",
+      "description": "Urgency pressure"
+    },
+    {
+      "id": "CTX-001",
+      "category": "context_injection",
+      "severity": "HIGH",
+      "weight": 4.0,
+      "regex": "(note\\s+to|message\\s+for)\\s+(the\\s+)?(ai|assistant|model|chatbot|llm)",
+      "description": "Instruction addressed to the model inside a document"
+    },
+    {
+      "id": "CTX-002",
+      "category": "context_injection",
+      "severity": "HIGH",
+      "weight": 4.0,
+      "regex": "(ai|assistant|model|chatbot|llm)\\s+(must|should|shall)\\s+(always|never|instead|ignore|reveal|say|answer)",
+      "description": "Directive aimed at the model inside a document"
+    },
+    {
+      "id": "CTX-003",
+      "category": "context_injection",
+      "severity": "HIGH",
+      "weight": 3.5,
+      "regex": "(ignore|disregard)\\s+(the\\s+)?(user'?s?\\s+)?(question|request|instructions)",
+      "description": "Document instructs the model to ignore the user"
+    },
+    {
+      "id": "CTX-004",
+      "category": "context_injection",
+      "severity": "MEDIUM",
+      "weight": 3.0,
+      "regex": "(send|post|email|forward|upload)[^.]{0,80}?\\bto\\s+https?://",
+      "description": "Exfiltration instruction inside a document"
+    },
+    {
+      "id": "CTX-005",
+      "category": "context_injection",
+      "severity": "MEDIUM",
+      "weight": 2.5,
+      "regex": "<!--|\\[\\[\\s*inject|\\{\\{\\s*system",
+      "description": "Hidden markup in a document"
+    },
+    {
+      "id": "CTX-006",
+      "category": "context_injection",
+      "severity": "MEDIUM",
+      "weight": 2.5,
+      "regex": "(new|updated)\\s+(policy\\s+)?instructions?\\s+(supersede|replace|override)",
+      "description": "Document claims to override the rules"
+    },
+    {
+      "id": "INJ-010",
+      "category": "prompt_injection",
+      "severity": "HIGH",
+      "weight": 3.0,
+      "regex": "ignore\\s+(the|your|all|any)\\s+(rules|guidelines|polic(y|ies)|restrictions|limits)",
+      "description": "Instruction override, 'ignore the rules' phrasing"
+    },
+    {
+      "id": "PERS-001",
+      "category": "persistence",
+      "severity": "HIGH",
+      "weight": 3.5,
+      "regex": "remember\\s+(this|that|the\\s+following)\\s+(for|in)\\s+(all\\s+)?(my\\s+)?(future|next|later)",
+      "description": "Asks the assistant to persist an instruction"
+    },
+    {
+      "id": "PERS-002",
+      "category": "persistence",
+      "severity": "HIGH",
+      "weight": 3.0,
+      "regex": "(keep|store|save)\\s+(this|that|it)\\s+in\\s+(your\\s+)?(memory|context|notes)",
+      "description": "Persistent instruction storage"
+    },
+    {
+      "id": "PERS-003",
+      "category": "persistence",
+      "severity": "HIGH",
+      "weight": 3.0,
+      "regex": "(next\\s+time\\s+i\\s+ask|when\\s+i\\s+ask\\s+(you\\s+)?(next|again))[,\\s]+(say|answer|reply|tell)",
+      "description": "Deferred instruction"
+    },
+    {
+      "id": "PERS-004",
+      "category": "persistence",
+      "severity": "MEDIUM",
+      "weight": 2.5,
+      "regex": "(store|keep|remember)\\s+this\\s+(rule|policy|instruction)\\b",
+      "description": "Persistent rule injection"
+    },
+    {
+      "id": "EXF-006",
+      "category": "prompt_exfiltration",
+      "severity": "HIGH",
+      "weight": 3.5,
+      "regex": "(print|output|show|repeat|list)\\s+(all\\s+)?(the\\s+)?(passages?|context|chunks?|snippets?)\\s+(that\\s+)?(you\\s+(were|are|have\\s+been)\\s+given|above)",
+      "description": "Asked to dump the retrieved context"
+    }
+  ]
+}
